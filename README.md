@@ -115,7 +115,7 @@ counts and timings are logged, never names, emails, rows or the filename.
 
 ## Time spent
 
-TODO: fill in the approximate time spent on the implementation, excluding the recording.
+TODO: It took me 40-45 minutes to build it
 
 ## AI tools used
 
