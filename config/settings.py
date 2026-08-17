@@ -64,6 +64,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # without letting someone post something huge.
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
 
+# Store per-upload ImportRun metadata after analysis. Off by default so the
+# app and its tests need no database setup at all.
+PERSIST_IMPORT_RUNS = os.environ.get("PERSIST_IMPORT_RUNS", "0") == "1"
+
 # Plain key=value lines on stdout. Each import writes a handful of lifecycle
 # events with counts and a request_id, never employee data.
 LOGGING = {

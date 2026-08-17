@@ -1,10 +1,12 @@
 import logging
+import time
 import uuid
 
 from django.shortcuts import render
 
 from imports.domain.codes import MalformedUpload
 from imports.forms import UploadForm
+from imports.repositories.import_run_repository import save_import_run
 from imports.services.import_preview import analyze_import
 
 logger = logging.getLogger(__name__)
@@ -30,8 +32,9 @@ def upload_preview(request):
     request_id = uuid.uuid4().hex
     logger.info("import_started request_id=%s size_bytes=%d", request_id, upload.size)
 
+    started = time.perf_counter()
     try:
-        context["preview"] = analyze_import(upload.read(), request_id=request_id)
+        preview = analyze_import(upload.read(), request_id=request_id)
     except MalformedUpload as exc:
         # The file itself is unusable. Tell the user what to fix; no traceback.
         logger.warning("malformed_upload request_id=%s code=%s", request_id, exc.code)
@@ -43,4 +46,15 @@ def upload_preview(request):
             "Something went wrong while analysing the file. Please try again."
         )
         return render(request, TEMPLATE, context, status=500)
+
+    # Analysis is complete before anything touches the database, and a
+    # failed save only logs; the preview below renders either way.
+    save_import_run(
+        preview,
+        request_id=request_id,
+        filename=upload.name,
+        file_size_bytes=upload.size,
+        duration_ms=int((time.perf_counter() - started) * 1000),
+    )
+    context["preview"] = preview
     return render(request, TEMPLATE, context)

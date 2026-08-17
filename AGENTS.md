@@ -114,7 +114,8 @@ Templates and tests refer to codes, not to message text.
 | tests/test_validation.py | required fields; duplicates reject every sharing row; invalid rows cannot be managers |
 | tests/test_hierarchy.py | manager resolution rules, roots, counts, cycle members vs inbound chains |
 | tests/test_service.py | sample file end to end: 25 rows, 25 accepted, errors on rows 10 and 21, root DIV-1001, 13 managers, cycle DIV-1701/1702/1703 |
-| tests/test_view.py | form renders, sample renders all sections, malformed uploads get a friendly error, persistence never breaks the page |
+| tests/test_view.py | form renders, sample renders all sections, malformed uploads get a friendly error (all without a database) |
+| tests/test_repository.py | ImportRun stores counts only, nothing on malformed uploads, off by default, a failing save never breaks the page |
 
 ## 10. Commit conventions
 
@@ -141,7 +142,7 @@ Tick the status boxes as milestones land.
 - [x] Upload form, view, template
 - [x] Malformed upload handling
 - [x] Logging
-- [ ] ImportRun persistence
+- [x] ImportRun persistence
 - [ ] Neon / DATABASE_URL settings
 - [ ] Docker
 - [ ] README
@@ -155,3 +156,4 @@ Tick the status boxes as milestones land.
 | 2026-08-18 | refactor codes registry | Error codes and message templates now live in `imports/domain/codes.py`; `MalformedUpload` moved there from the parser |
 | 2026-08-18 | malformed uploads | File-level codes wired end to end; `MAX_UPLOAD_BYTES` setting (20 MB default) added as the only view-side validation; malformed upload renders a 400 banner, unexpected errors a generic 500 message |
 | 2026-08-18 | logging | Lifecycle events wired with per-upload `request_id`; filename added to the never-log list; `IMPORTS_LOG_LEVEL` env var |
+| 2026-08-18 | persistence | `ImportRun` model + migration, repository with non-fatal save, `PERSIST_IMPORT_RUNS` env flag (default off); the uploaded filename is stored in the DB but still never logged |
