@@ -107,6 +107,48 @@ def count_direct_reports(relationships: list[ReportingRelationship]) -> Counter:
     return Counter(relationship.manager_id for relationship in relationships)
 
 
+_VISITING = 1
+_DONE = 2
+
+
+def find_cycle_members(manager_of: dict[str, str]) -> frozenset[str]:
+    """
+    Return the employees that sit on a reporting cycle.
+
+    Every employee has at most one manager, so the edge map is a functional
+    graph and each walk from an unvisited node follows a single path. State is
+    tracked per node (absent = unvisited, VISITING = on the current path,
+    DONE = fully classified). If a walk reaches a node that is VISITING, the
+    path closed on itself and only the slice from that node's first
+    appearance onward is cyclic; anything before it merely reports into the
+    cycle. Reaching a DONE node or the end of the chain adds nothing.
+
+    Iterative rather than recursive so a very long chain cannot hit the
+    interpreter's recursion limit. Each node is entered and walked once, so
+    the whole pass is O(n) time and O(n) space.
+    """
+    state: dict[str, int] = {}
+    cyclic: set[str] = set()
+
+    for start in manager_of:
+        if start in state:
+            continue
+        path: list[str] = []
+        position_in_path: dict[str, int] = {}
+        node: str | None = start
+        while node is not None and node not in state:
+            state[node] = _VISITING
+            position_in_path[node] = len(path)
+            path.append(node)
+            node = manager_of.get(node)
+        if node is not None and state[node] == _VISITING:
+            cyclic.update(path[position_in_path[node]:])
+        for visited in path:
+            state[visited] = _DONE
+
+    return frozenset(cyclic)
+
+
 def _not_found(row: NormalizedRow, field: str, value: str) -> ValidationIssue:
     return _issue(
         row,
