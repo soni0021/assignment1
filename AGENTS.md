@@ -136,7 +136,7 @@ Tick the status boxes as milestones land.
 - [x] Edges, roots, direct-report counts
 - [x] Cycle detection
 - [x] Preview service
-- [ ] Upload form, view, template
+- [x] Upload form, view, template
 - [ ] Malformed upload handling
 - [ ] Logging
 - [ ] ImportRun persistence

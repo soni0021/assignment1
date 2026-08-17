@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HRIS import preview</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 64rem; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+    table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #eee; vertical-align: top; }
+    th { background: #f6f6f6; }
+    .summary { display: flex; gap: 2rem; flex-wrap: wrap; margin: 1rem 0; }
+    .summary div { background: #f6f6f6; padding: .75rem 1rem; border-radius: 4px; }
+    .summary strong { display: block; font-size: 1.5rem; }
+    .muted { color: #666; }
+    code { background: #f2f2f2; padding: 0 .25rem; }
+    form { margin: 1rem 0; }
+    .errorlist { color: #a00; padding-left: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>HRIS import preview</h1>
+  <p class="muted">Upload an HRIS CSV export to inspect its hierarchy and data problems before anything is imported.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Analyse file</button>
+  </form>
+
+  {% if preview %}
+    <h2>Summary for <code>{{ filename }}</code></h2>
+    <div class="summary">
+      <div><strong>{{ preview.source_row_count }}</strong> source rows</div>
+      <div><strong>{{ preview.employees|length }}</strong> employees accepted</div>
+      <div><strong>{{ preview.error_count }}</strong> validation errors</div>
+      <div><strong>{{ preview.roots|length }}</strong> roots</div>
+      <div><strong>{{ preview.managers|length }}</strong> managers</div>
+      <div><strong>{{ preview.cycle_members|length }}</strong> in a reporting cycle</div>
+    </div>
+
+    <h2>Validation errors</h2>
+    {% if preview.issues %}
+      <table>
+        <thead><tr><th>Row</th><th>Employee ID</th><th>Code</th><th>Problem</th></tr></thead>
+        <tbody>
+        {% for issue in preview.issues %}
+          <tr>
+            <td>{{ issue.source_row }}</td>
+            <td>{{ issue.employee_id|default:"—" }}</td>
+            <td><code>{{ issue.code }}</code></td>
+            <td>{{ issue.message }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No validation errors.</p>
+    {% endif %}
+
+    <h2>Root employees (no manager)</h2>
+    {% if preview.roots %}
+      <table>
+        <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Row</th></tr></thead>
+        <tbody>
+        {% for employee in preview.roots %}
+          <tr><td>{{ employee.employee_id }}</td><td>{{ employee.employee_name }}</td><td>{{ employee.department }}</td><td>{{ employee.source_row }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No root employees found.</p>
+    {% endif %}
+
+    <h2>Managers and direct reports</h2>
+    {% if preview.managers %}
+      <table>
+        <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Direct reports</th></tr></thead>
+        <tbody>
+        {% for manager in preview.managers %}
+          <tr><td>{{ manager.employee.employee_id }}</td><td>{{ manager.employee.employee_name }}</td><td>{{ manager.employee.department }}</td><td>{{ manager.direct_report_count }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No reporting relationships found.</p>
+    {% endif %}
+
+    <h2>Employees in a reporting cycle</h2>
+    {% if preview.cycle_members %}
+      <table>
+        <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Row</th></tr></thead>
+        <tbody>
+        {% for employee in preview.cycle_members %}
+          <tr><td>{{ employee.employee_id }}</td><td>{{ employee.employee_name }}</td><td>{{ employee.department }}</td><td>{{ employee.source_row }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No reporting cycles detected.</p>
+    {% endif %}
+
+    <h2>Accepted employees</h2>
+    {% if preview.employees %}
+      <table>
+        <thead><tr><th>Row</th><th>Employee ID</th><th>Name</th><th>Email</th><th>Department</th></tr></thead>
+        <tbody>
+        {% for employee in preview.employees %}
+          <tr><td>{{ employee.source_row }}</td><td>{{ employee.employee_id }}</td><td>{{ employee.employee_name }}</td><td>{{ employee.email }}</td><td>{{ employee.department }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No employees were accepted.</p>
+    {% endif %}
+  {% endif %}
+</body>
+</html>
