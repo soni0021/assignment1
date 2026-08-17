@@ -55,3 +55,19 @@ class SampleFileTests(SimpleTestCase):
             self.assertIn(employee_id, accepted_ids)
             self.assertNotIn(employee_id, edge_ids)
             self.assertNotIn(employee_id, root_ids)
+
+
+class IssueOrderingTests(SimpleTestCase):
+    def test_identity_and_manager_errors_are_listed_in_row_order(self):
+        data = (
+            "employee_id,employee_name,email,manager_id,manager_email,department\n"
+            "DIV-1,A,a@x.com,,,Ops\n"
+            "DIV-1,B,b@x.com,,,Ops\n"
+            "DIV-3,C,c@x.com,DIV-9,,Ops\n"
+            "DIV-4,D,d@x.com,,,Ops\n"
+            "DIV-4,E,e@x.com,,,Ops\n"
+        ).encode("utf-8")
+
+        preview = analyze_import(data)
+
+        self.assertEqual([i.source_row for i in preview.issues], [2, 3, 4, 5, 6])

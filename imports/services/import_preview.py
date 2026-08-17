@@ -46,10 +46,17 @@ def analyze_import(data: bytes) -> ImportPreview:
         key=lambda employee: employee.employee_id,
     )
 
+    # Identity and manager issues are found in separate passes; the errors
+    # table should still read top to bottom in file order.
+    issues = sorted(
+        (*identity_issues, *manager_issues),
+        key=lambda issue: (issue.source_row, issue.code),
+    )
+
     return ImportPreview(
         source_row_count=len(rows),
         employees=tuple(employees),
-        issues=tuple(identity_issues) + tuple(manager_issues),
+        issues=tuple(issues),
         relationships=tuple(relationships),
         roots=tuple(roots),
         managers=tuple(managers),
