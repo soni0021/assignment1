@@ -1,0 +1,17 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# local config and data
+.env
+*.sqlite3
+
+# agent tooling (installed locally, not part of the submission)
+.claude/
+.agents/
+skills-lock.json
+
+.DS_Store
