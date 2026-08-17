@@ -129,8 +129,8 @@ Tick the status boxes as milestones land.
 ## 12. Status
 
 - [x] Django scaffold
-- [ ] Domain types
-- [ ] CSV parser
+- [x] Domain types
+- [x] CSV parser
 - [ ] Identity validation
 - [ ] Manager resolution
 - [ ] Edges, roots, direct-report counts

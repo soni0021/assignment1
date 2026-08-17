@@ -33,7 +33,9 @@ def parse_csv(data: bytes) -> tuple[NormalizedRow, ...]:
     # utf-8-sig accepts files with or without a byte-order mark and strips it,
     # so the first header never comes back as "﻿employee_id".
     text = data.decode("utf-8-sig")
-    reader = csv.DictReader(io.StringIO(text, newline=""))
+    # restval="" makes a short row read as blank cells instead of None, so a
+    # missing trailing manager_email means "no manager email", not a crash.
+    reader = csv.DictReader(io.StringIO(text, newline=""), restval="")
 
     header = reader.fieldnames or []
     reader.fieldnames = [name.strip().lower() for name in header]
@@ -59,10 +61,17 @@ def parse_csv(data: bytes) -> tuple[NormalizedRow, ...]:
 def normalize_row(record: dict, source_row: int) -> NormalizedRow:
     return NormalizedRow(
         source_row=source_row,
-        employee_id=record["employee_id"].strip(),
-        employee_name=record["employee_name"].strip(),
-        email=record["email"].strip().lower(),
-        manager_id=record["manager_id"].strip(),
-        manager_email=record["manager_email"].strip().lower(),
-        department=record["department"].strip(),
+        employee_id=_clean(record.get("employee_id")),
+        employee_name=_clean(record.get("employee_name")),
+        email=_clean(record.get("email")).lower(),
+        manager_id=_clean(record.get("manager_id")),
+        manager_email=_clean(record.get("manager_email")).lower(),
+        department=_clean(record.get("department")),
     )
+
+
+def _clean(value) -> str:
+    # A missing or whitespace-only cell is treated as blank everywhere.
+    if value is None:
+        return ""
+    return value.strip()

@@ -58,3 +58,22 @@ class ParseCsvTests(SimpleTestCase):
 
         self.assertEqual(ctx.exception.code, "missing_headers")
         self.assertIn("manager_id", ctx.exception.message)
+
+    def test_short_row_treats_missing_cells_as_blank(self):
+        data = (HEADER + "DIV-1,A,a@x.com\n").encode("utf-8")
+
+        row = parse_csv(data)[0]
+
+        self.assertEqual(row.manager_id, "")
+        self.assertEqual(row.manager_email, "")
+        self.assertEqual(row.department, "")
+
+    def test_extra_columns_are_ignored(self):
+        data = (
+            "employee_id,employee_name,email,manager_id,manager_email,department,notes\n"
+            "DIV-1,A,a@x.com,,,Ops,hello\n"
+        ).encode("utf-8")
+
+        row = parse_csv(data)[0]
+
+        self.assertEqual(row.department, "Ops")
