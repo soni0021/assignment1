@@ -82,7 +82,7 @@ data row is row 2.
 | Passes | Multi-pass, all rows in memory, O(n) time and space | Simple to prove correct; 100k rows is fine |
 | Cycle detection | Iterative walk with UNVISITED/VISITING/DONE | No recursion limit; slightly more code than DFS |
 | Database | Only after analysis, only `ImportRun` metadata, off by default | Preview never depends on the DB |
-| Neon connection | Direct connection string via `DATABASE_URL` (`?sslmode=require`), `conn_max_age` 600, `conn_health_checks` on; SQLite file when unset | Pooling unnecessary for one process; health check absorbs Neon scale-to-zero |
+| Neon connection | `DATABASE_URL` (`?sslmode=require`), direct or `-pooler` endpoint both verified, `conn_max_age` 600, `conn_health_checks` on; SQLite file when unset | Pooling unnecessary for one process; health check absorbs Neon scale-to-zero |
 | Tests | Django test runner (`unittest`), `SimpleTestCase` for non-DB paths | No pytest dependency |
 | Logging | stdlib `logging`, key=value events with `request_id` | No JSON logger dependency |
 | Config | `os.environ` only, no dotenv package | `set -a; source .env` locally, `env_file` in compose |
@@ -146,7 +146,7 @@ Tick the status boxes as milestones land.
 - [x] Neon / DATABASE_URL settings
 - [x] Docker
 - [x] README
-- [x] Verification checklist passed (tests, sample numbers, malformed uploads, SQLite fallback, unreachable-DB path, `docker compose up`; the live Neon run only needs `DATABASE_URL` in `.env`)
+- [x] Verification checklist passed (tests, sample numbers, malformed uploads, SQLite fallback, unreachable-DB path, `docker compose up`, live Neon persistence from both runserver and the container)
 
 ## 13. Change log
 
@@ -159,3 +159,4 @@ Tick the status boxes as milestones land.
 | 2026-08-18 | persistence | `ImportRun` model + migration, repository with non-fatal save, `PERSIST_IMPORT_RUNS` env flag (default off); the uploaded filename is stored in the DB but still never logged |
 | 2026-08-18 | docker + neon | `dj-database-url` settings with SQLite fallback, `DB_CONN_MAX_AGE` env; Dockerfile (python:3.13-slim, non-root, gunicorn), compose runs migrate then gunicorn, `.env.example` gains DATABASE_URL/PERSIST_IMPORT_RUNS |
 | 2026-08-18 | verification | Checklist run: 52 tests green, sample renders 25/25/2/1/13/3, malformed uploads return 400 banners, compose smoke passed with SQLite, unreachable DB logs `persistence_failed` and still renders |
+| 2026-08-18 | neon live | Verified `migrate` + `ImportRun` writes on Neon (pooler endpoint) locally and from compose; `.env.example` now quotes `DATABASE_URL` because Neon URLs contain `&` and broke `source .env` |

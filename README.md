@@ -25,7 +25,8 @@ Open http://127.0.0.1:8000/ and upload `imports/tests/fixtures/sample_hris.csv`.
 
 No environment variables are needed for local use. Copy `.env.example` to `.env` if
 you want to change anything, then load it with `set -a; source .env; set +a` before
-running `manage.py`.
+running `manage.py`. Keep `DATABASE_URL` in quotes as in the example; Neon URLs contain
+`&`, which the shell would otherwise treat as a command separator.
 
 ### With Docker
 
@@ -39,7 +40,8 @@ The container runs `migrate` and then gunicorn on http://localhost:8000/.
 ### Postgres / Neon
 
 Set `DATABASE_URL` to a Postgres connection string (Neon strings already carry
-`?sslmode=require`) and `PERSIST_IMPORT_RUNS=1`. After each successful analysis one
+`?sslmode=require`; both the direct and the `-pooler` endpoint work) and
+`PERSIST_IMPORT_RUNS=1`. After each successful analysis one
 `ImportRun` row is written with counts and timing. Employee data is never stored. If
 `DATABASE_URL` is unset the app falls back to a local SQLite file, and if the database
 is unreachable the failure is logged and the preview still renders.
