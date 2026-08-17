@@ -82,7 +82,7 @@ data row is row 2.
 | Passes | Multi-pass, all rows in memory, O(n) time and space | Simple to prove correct; 100k rows is fine |
 | Cycle detection | Iterative walk with UNVISITED/VISITING/DONE | No recursion limit; slightly more code than DFS |
 | Database | Only after analysis, only `ImportRun` metadata, off by default | Preview never depends on the DB |
-| Neon connection | Direct connection string, `conn_health_checks` on | Pooling unnecessary for one process |
+| Neon connection | Direct connection string via `DATABASE_URL` (`?sslmode=require`), `conn_max_age` 600, `conn_health_checks` on; SQLite file when unset | Pooling unnecessary for one process; health check absorbs Neon scale-to-zero |
 | Tests | Django test runner (`unittest`), `SimpleTestCase` for non-DB paths | No pytest dependency |
 | Logging | stdlib `logging`, key=value events with `request_id` | No JSON logger dependency |
 | Config | `os.environ` only, no dotenv package | `set -a; source .env` locally, `env_file` in compose |
@@ -143,8 +143,8 @@ Tick the status boxes as milestones land.
 - [x] Malformed upload handling
 - [x] Logging
 - [x] ImportRun persistence
-- [ ] Neon / DATABASE_URL settings
-- [ ] Docker
+- [x] Neon / DATABASE_URL settings
+- [x] Docker
 - [ ] README
 - [ ] Verification checklist passed
 
@@ -157,3 +157,4 @@ Tick the status boxes as milestones land.
 | 2026-08-18 | malformed uploads | File-level codes wired end to end; `MAX_UPLOAD_BYTES` setting (20 MB default) added as the only view-side validation; malformed upload renders a 400 banner, unexpected errors a generic 500 message |
 | 2026-08-18 | logging | Lifecycle events wired with per-upload `request_id`; filename added to the never-log list; `IMPORTS_LOG_LEVEL` env var |
 | 2026-08-18 | persistence | `ImportRun` model + migration, repository with non-fatal save, `PERSIST_IMPORT_RUNS` env flag (default off); the uploaded filename is stored in the DB but still never logged |
+| 2026-08-18 | docker + neon | `dj-database-url` settings with SQLite fallback, `DB_CONN_MAX_AGE` env; Dockerfile (python:3.13-slim, non-root, gunicorn), compose runs migrate then gunicorn, `.env.example` gains DATABASE_URL/PERSIST_IMPORT_RUNS |
