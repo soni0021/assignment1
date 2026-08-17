@@ -78,3 +78,46 @@ class ParseCsvTests(SimpleTestCase):
         row = parse_csv(data)[0]
 
         self.assertEqual(row.department, "Ops")
+
+
+class MalformedFileTests(SimpleTestCase):
+    def test_empty_and_whitespace_only_files(self):
+        for data in (b"", b"   \n\n"):
+            with self.assertRaises(MalformedUpload) as ctx:
+                parse_csv(data)
+            self.assertEqual(ctx.exception.code, "empty_file")
+
+    def test_non_utf8_bytes(self):
+        data = (HEADER + "DIV-1,Ren\u00e9e,r@x.com,,,Ops\n").encode("latin-1")
+
+        with self.assertRaises(MalformedUpload) as ctx:
+            parse_csv(data)
+
+        self.assertEqual(ctx.exception.code, "invalid_encoding")
+        self.assertIn("UTF-8", ctx.exception.message)
+
+    def test_binary_garbage(self):
+        with self.assertRaises(MalformedUpload) as ctx:
+            parse_csv(b"\xff\xfe\x00PK\x03\x04")
+
+        self.assertEqual(ctx.exception.code, "invalid_encoding")
+
+    def test_duplicate_header_names(self):
+        data = "employee_id,employee_name,email,manager_id,manager_email,department,email\n".encode()
+
+        with self.assertRaises(MalformedUpload) as ctx:
+            parse_csv(data)
+
+        self.assertEqual(ctx.exception.code, "duplicate_headers")
+        self.assertIn("email", ctx.exception.message)
+
+    def test_header_only_file_is_a_valid_empty_preview(self):
+        self.assertEqual(parse_csv(HEADER.encode()), ())
+
+    def test_oversized_field_is_a_parse_error(self):
+        data = (HEADER + "DIV-1," + "x" * 200_000 + ",a@x.com,,,Ops\n").encode()
+
+        with self.assertRaises(MalformedUpload) as ctx:
+            parse_csv(data)
+
+        self.assertEqual(ctx.exception.code, "csv_parse_error")

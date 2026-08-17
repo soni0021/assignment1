@@ -72,7 +72,7 @@ data row is row 2.
 | Cycle members only; reporting *into* a cycle is not cyclic | — | domain/hierarchy.py |
 | Missing or whitespace-only cell = blank; extra columns ignored | — | domain/parser.py |
 | Missing/duplicate headers, empty file, non-UTF-8, unparsable CSV -> file-level error | `missing_headers`, `duplicate_headers`, `empty_file`, `invalid_encoding`, `csv_parse_error` | domain/parser.py |
-| Upload size cap | `file_too_large` | imports/forms.py |
+| Upload size cap (`MAX_UPLOAD_BYTES`, default 20 MB) | `file_too_large` | imports/forms.py |
 
 ## 6. Decision levers
 
@@ -137,7 +137,7 @@ Tick the status boxes as milestones land.
 - [x] Cycle detection
 - [x] Preview service
 - [x] Upload form, view, template
-- [ ] Malformed upload handling
+- [x] Malformed upload handling
 - [ ] Logging
 - [ ] ImportRun persistence
 - [ ] Neon / DATABASE_URL settings
@@ -151,3 +151,4 @@ Tick the status boxes as milestones land.
 |---|---|---|
 | 2026-08-18 | initial | File created with the levers and rules from the plan |
 | 2026-08-18 | refactor codes registry | Error codes and message templates now live in `imports/domain/codes.py`; `MalformedUpload` moved there from the parser |
+| 2026-08-18 | malformed uploads | File-level codes wired end to end; `MAX_UPLOAD_BYTES` setting (20 MB default) added as the only view-side validation; malformed upload renders a 400 banner, unexpected errors a generic 500 message |

@@ -59,3 +59,7 @@ USE_I18N = True
 USE_TZ = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Upload cap. A 100k-row HRIS export is roughly 12 MB, so 20 MB leaves room
+# without letting someone post something huge.
+MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
