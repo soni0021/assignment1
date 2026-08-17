@@ -145,7 +145,7 @@ Tick the status boxes as milestones land.
 - [x] ImportRun persistence
 - [x] Neon / DATABASE_URL settings
 - [x] Docker
-- [ ] README
+- [x] README
 - [ ] Verification checklist passed
 
 ## 13. Change log
