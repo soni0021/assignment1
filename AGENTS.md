@@ -131,11 +131,11 @@ Tick the status boxes as milestones land.
 - [x] Django scaffold
 - [x] Domain types
 - [x] CSV parser
-- [ ] Identity validation
-- [ ] Manager resolution
-- [ ] Edges, roots, direct-report counts
-- [ ] Cycle detection
-- [ ] Preview service
+- [x] Identity validation
+- [x] Manager resolution
+- [x] Edges, roots, direct-report counts
+- [x] Cycle detection
+- [x] Preview service
 - [ ] Upload form, view, template
 - [ ] Malformed upload handling
 - [ ] Logging
@@ -150,3 +150,4 @@ Tick the status boxes as milestones land.
 | Date | Commit | Change |
 |---|---|---|
 | 2026-08-18 | initial | File created with the levers and rules from the plan |
+| 2026-08-18 | refactor codes registry | Error codes and message templates now live in `imports/domain/codes.py`; `MalformedUpload` moved there from the parser |

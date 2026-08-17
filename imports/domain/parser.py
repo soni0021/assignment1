@@ -8,6 +8,8 @@ identity or manager rules; it only makes the file's contents uniform.
 import csv
 import io
 
+from . import codes
+from .codes import MalformedUpload
 from .types import NormalizedRow
 
 REQUIRED_HEADERS = (
@@ -18,15 +20,6 @@ REQUIRED_HEADERS = (
     "manager_email",
     "department",
 )
-
-
-class MalformedUpload(Exception):
-    """The file cannot be analysed at all (as opposed to a bad row)."""
-
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-        self.message = message
 
 
 def parse_csv(data: bytes) -> tuple[NormalizedRow, ...]:
@@ -42,12 +35,9 @@ def parse_csv(data: bytes) -> tuple[NormalizedRow, ...]:
     missing = [name for name in REQUIRED_HEADERS if name not in reader.fieldnames]
     if missing:
         raise MalformedUpload(
-            "missing_headers",
-            "Missing required column(s): "
-            + ", ".join(missing)
-            + ". Expected: "
-            + ", ".join(REQUIRED_HEADERS)
-            + ".",
+            codes.MISSING_HEADERS,
+            missing=", ".join(missing),
+            expected=", ".join(REQUIRED_HEADERS),
         )
 
     rows = []

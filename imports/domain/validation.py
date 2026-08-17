@@ -7,6 +7,7 @@ shares a duplicated value is invalid, not just the second occurrence.
 
 from collections import Counter
 
+from . import codes
 from .types import Employee, NormalizedRow, ValidationIssue
 
 
@@ -17,26 +18,26 @@ def find_identity_errors(rows: tuple[NormalizedRow, ...]) -> tuple[ValidationIss
     issues = []
     for row in rows:
         if not row.employee_id:
-            issues.append(_issue(row, "missing_employee_id", "employee_id is required."))
+            issues.append(_issue(row, codes.MISSING_EMPLOYEE_ID))
         elif id_counts[row.employee_id] > 1:
             issues.append(
                 _issue(
                     row,
-                    "duplicate_employee_id",
-                    f"employee_id '{row.employee_id}' appears {id_counts[row.employee_id]} times; "
-                    "all of those rows are rejected.",
+                    codes.DUPLICATE_EMPLOYEE_ID,
+                    value=row.employee_id,
+                    count=id_counts[row.employee_id],
                 )
             )
 
         if not row.email:
-            issues.append(_issue(row, "missing_email", "email is required."))
+            issues.append(_issue(row, codes.MISSING_EMAIL))
         elif email_counts[row.email] > 1:
             issues.append(
                 _issue(
                     row,
-                    "duplicate_email",
-                    f"email '{row.email}' appears {email_counts[row.email]} times; "
-                    "all of those rows are rejected.",
+                    codes.DUPLICATE_EMAIL,
+                    value=row.email,
+                    count=email_counts[row.email],
                 )
             )
     return tuple(issues)
@@ -61,7 +62,10 @@ def partition_rows(
     return accepted, rejected
 
 
-def _issue(row: NormalizedRow, code: str, message: str) -> ValidationIssue:
+def _issue(row: NormalizedRow, code: str, **values) -> ValidationIssue:
     return ValidationIssue(
-        source_row=row.source_row, employee_id=row.employee_id, code=code, message=message
+        source_row=row.source_row,
+        employee_id=row.employee_id,
+        code=code,
+        message=codes.message(code, **values),
     )

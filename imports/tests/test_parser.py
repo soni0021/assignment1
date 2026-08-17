@@ -1,6 +1,7 @@
 from django.test import SimpleTestCase
 
-from imports.domain.parser import MalformedUpload, parse_csv
+from imports.domain.codes import MalformedUpload
+from imports.domain.parser import parse_csv
 
 HEADER = "employee_id,employee_name,email,manager_id,manager_email,department\n"
 

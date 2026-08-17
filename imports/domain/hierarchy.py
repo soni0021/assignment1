@@ -8,6 +8,7 @@ somebody's manager.
 
 from collections import Counter
 
+from . import codes
 from .types import Employee, NormalizedRow, ReportingRelationship, ValidationIssue
 
 
@@ -39,35 +40,35 @@ def resolve_manager(
 
     if row.manager_id and row.manager_email:
         if by_id_match is None and by_email_match is None:
-            return None, _issue(
+            return None, _not_found(
                 row,
-                "manager_not_found",
-                f"manager_id '{row.manager_id}' and manager_email '{row.manager_email}' "
-                "do not match any accepted employee.",
+                f"manager_id '{row.manager_id}' and manager_email '{row.manager_email}'",
             )
         if by_id_match is None:
-            return None, _not_found(row, "manager_id", row.manager_id)
+            return None, _not_found(row, f"manager_id '{row.manager_id}'")
         if by_email_match is None:
-            return None, _not_found(row, "manager_email", row.manager_email)
+            return None, _not_found(row, f"manager_email '{row.manager_email}'")
         if by_id_match.employee_id != by_email_match.employee_id:
             return None, _issue(
                 row,
-                "manager_reference_conflict",
-                f"manager_id '{row.manager_id}' refers to {by_id_match.employee_id} but "
-                f"manager_email '{row.manager_email}' refers to {by_email_match.employee_id}.",
+                codes.MANAGER_REFERENCE_CONFLICT,
+                manager_id=row.manager_id,
+                by_id=by_id_match.employee_id,
+                manager_email=row.manager_email,
+                by_email=by_email_match.employee_id,
             )
         manager = by_id_match
     elif row.manager_id:
         if by_id_match is None:
-            return None, _not_found(row, "manager_id", row.manager_id)
+            return None, _not_found(row, f"manager_id '{row.manager_id}'")
         manager = by_id_match
     else:
         if by_email_match is None:
-            return None, _not_found(row, "manager_email", row.manager_email)
+            return None, _not_found(row, f"manager_email '{row.manager_email}'")
         manager = by_email_match
 
     if manager.employee_id == employee.employee_id:
-        return None, _issue(row, "self_manager", "Employee lists themselves as their manager.")
+        return None, _issue(row, codes.SELF_MANAGER)
     return manager, None
 
 
@@ -149,15 +150,14 @@ def find_cycle_members(manager_of: dict[str, str]) -> frozenset[str]:
     return frozenset(cyclic)
 
 
-def _not_found(row: NormalizedRow, field: str, value: str) -> ValidationIssue:
-    return _issue(
-        row,
-        "manager_not_found",
-        f"{field} '{value}' does not match any accepted employee.",
-    )
+def _not_found(row: NormalizedRow, reference: str) -> ValidationIssue:
+    return _issue(row, codes.MANAGER_NOT_FOUND, reference=reference)
 
 
-def _issue(row: NormalizedRow, code: str, message: str) -> ValidationIssue:
+def _issue(row: NormalizedRow, code: str, **values) -> ValidationIssue:
     return ValidationIssue(
-        source_row=row.source_row, employee_id=row.employee_id, code=code, message=message
+        source_row=row.source_row,
+        employee_id=row.employee_id,
+        code=code,
+        message=codes.message(code, **values),
     )
