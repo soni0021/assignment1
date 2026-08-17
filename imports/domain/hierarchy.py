@@ -6,7 +6,9 @@ row that was rejected for a duplicate ID or email can never be resolved as
 somebody's manager.
 """
 
-from .types import Employee, NormalizedRow, ValidationIssue
+from collections import Counter
+
+from .types import Employee, NormalizedRow, ReportingRelationship, ValidationIssue
 
 
 def build_employee_indexes(
@@ -67,6 +69,42 @@ def resolve_manager(
     if manager.employee_id == employee.employee_id:
         return None, _issue(row, "self_manager", "Employee lists themselves as their manager.")
     return manager, None
+
+
+def build_reporting_relationships(
+    rows_by_source_row: dict[int, NormalizedRow],
+    employees: list[Employee],
+    by_id: dict[str, Employee],
+    by_email: dict[str, Employee],
+) -> tuple[list[ReportingRelationship], list[Employee], list[ValidationIssue]]:
+    """
+    Resolve every accepted employee's manager.
+
+    Employees with a manager error are neither roots nor part of an edge, but
+    they stay accepted; the caller keeps them in the employee list.
+    """
+    relationships = []
+    roots = []
+    issues = []
+    for employee in employees:
+        row = rows_by_source_row[employee.source_row]
+        manager, issue = resolve_manager(row, employee, by_id, by_email)
+        if issue is not None:
+            issues.append(issue)
+        elif manager is None:
+            roots.append(employee)
+        else:
+            relationships.append(
+                ReportingRelationship(
+                    employee_id=employee.employee_id, manager_id=manager.employee_id
+                )
+            )
+    return relationships, roots, issues
+
+
+def count_direct_reports(relationships: list[ReportingRelationship]) -> Counter:
+    """Direct-report counts come from valid edges only."""
+    return Counter(relationship.manager_id for relationship in relationships)
 
 
 def _not_found(row: NormalizedRow, field: str, value: str) -> ValidationIssue:
