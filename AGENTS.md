@@ -97,7 +97,9 @@ Events (INFO unless noted), each carrying `request_id`:
 `import_analysis_complete duration_ms=`, WARNING `malformed_upload code=`,
 ERROR `import_failed`, `import_run_persisted import_run_id=`, ERROR `persistence_failed error_type=`.
 
-Never log: employee names, emails, manager emails, raw CSV rows, `DATABASE_URL`.
+Never log: employee names, emails, manager emails, raw CSV rows, the uploaded filename
+(it may name a client), `DATABASE_URL`. Level for the `imports` logger comes from
+`IMPORTS_LOG_LEVEL` (default INFO).
 
 ## 8. Error code registry
 
@@ -138,7 +140,7 @@ Tick the status boxes as milestones land.
 - [x] Preview service
 - [x] Upload form, view, template
 - [x] Malformed upload handling
-- [ ] Logging
+- [x] Logging
 - [ ] ImportRun persistence
 - [ ] Neon / DATABASE_URL settings
 - [ ] Docker
@@ -152,3 +154,4 @@ Tick the status boxes as milestones land.
 | 2026-08-18 | initial | File created with the levers and rules from the plan |
 | 2026-08-18 | refactor codes registry | Error codes and message templates now live in `imports/domain/codes.py`; `MalformedUpload` moved there from the parser |
 | 2026-08-18 | malformed uploads | File-level codes wired end to end; `MAX_UPLOAD_BYTES` setting (20 MB default) added as the only view-side validation; malformed upload renders a 400 banner, unexpected errors a generic 500 message |
+| 2026-08-18 | logging | Lifecycle events wired with per-upload `request_id`; filename added to the never-log list; `IMPORTS_LOG_LEVEL` env var |

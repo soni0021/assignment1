@@ -63,3 +63,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Upload cap. A 100k-row HRIS export is roughly 12 MB, so 20 MB leaves room
 # without letting someone post something huge.
 MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_BYTES", 20 * 1024 * 1024))
+
+# Plain key=value lines on stdout. Each import writes a handful of lifecycle
+# events with counts and a request_id, never employee data.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "kv": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "kv"},
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "imports": {"level": os.environ.get("IMPORTS_LOG_LEVEL", "INFO"), "propagate": True},
+    },
+}
